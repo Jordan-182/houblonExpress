@@ -1,0 +1,25 @@
+services:
+  postgres:
+    image: postgres:18-alpine
+    container_name: houblonExpress-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-houblonExpress}
+      POSTGRES_USER: ${POSTGRES_USER:-houblonExpress}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-houblonExpress}
+    ports:
+      - "${POSTGRES_PORT:-5435}:5432"
+    volumes:
+      - postgres18_cluster:/var/lib/postgresql
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U ${POSTGRES_USER:-houblonExpress} -d ${POSTGRES_DB:-houblonExpress}",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  postgres18_cluster:
